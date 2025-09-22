@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up - E-VoteHub</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand"><span class="brand-badge"></span> <a href="/">E-VoteHub</a></div>
+    <div class="links"><a href="/login" class="btn btn-outline">Login</a></div>
+  </nav>
+  <main class="auth-wrapper">
+    <section class="auth-card">
+      <h2>Create your account</h2>
+      <form id="signupForm" class="form">
+        <input id="suName" class="input" placeholder="Full Name" required />
+        <input id="suEmail" class="input" type="email" placeholder="Email" required />
+        <input id="suPass" class="input" type="password" placeholder="Password" required />
+        <select id="suRole" class="select">
+          <option value="admin">Admin</option>
+          <option value="nominee">Nominee</option>
+          <option value="voter" selected>Voter</option>
+        </select>
+        <button class="btn btn-primary" style="width:100%">Sign Up</button>
+      </form>
+      <p id="signupMsg" class="msg"></p>
+      <div class="auth-footer">Already have an account? <a href="/login">Login</a></div>
+    </section>
+  </main>
+  <script type="module">
+    const sel = (q) => document.querySelector(q);
+    async function post(url, body) {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Request failed');
+      return data;
+    }
+    sel('#signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = sel('#signupMsg'); msg.textContent = ''; msg.className = 'msg';
+      try {
+        const name = sel('#suName').value.trim();
+        const email = sel('#suEmail').value.trim();
+        const password = sel('#suPass').value;
+        const role = sel('#suRole').value;
+        const data = await post('/api/auth/register', { name, email, password, role });
+        msg.textContent = 'Signed up successfully. You can login now.';
+        msg.className = 'msg success';
+      } catch (err) {
+        msg.textContent = err.message;
+        msg.className = 'msg error';
+      }
+    });
+  </script>
+</body>
+</html>

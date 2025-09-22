@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-VoteHub</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand"><span class="brand-badge"></span> <a href="/">E-VoteHub</a></div>
+    <div class="links">
+      <a href="/login" class="btn btn-outline">Login</a>
+      <a href="/signup" class="btn btn-primary">Sign Up</a>
+    </div>
+  </nav>
+  <main>
+    <section class="hero container">
+      <h1>Welcome  to our E-VoteHub </h1>
+
+      <p>“From small groups to large organizations, run elections with speed, simplicity, and trust.”</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="/signup">Get Started</a>
+        <!-- <a class="btn btn-outline" href="/login">I already have an account</a> -->
+      </div>
+    </section>
+
+    <section class="container grid">
+      <div class="card">
+        <h3>Role-based</h3>
+        <p>Manage elections efficiently with distinct Admin, Nominee, and Voter roles.</p>
+      </div>
+      <div class="card">
+        <h3>Social Campaigns</h3>
+        <p>Drive voter engagement through simple, transparent, and impactful online outreach.</p>
+      </div>
+      <div class="card">
+        <h3>About Us</h3>
+        <p>Empowering communities with secure, simple, and scalable digital voting solutions.</p>
+      </div>
+    </section>
+    <div class="footer">© <span id="year"></span> E-VoteHub</div>
+  </main>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

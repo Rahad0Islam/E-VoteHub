@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - E-VoteHub</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand"><span class="brand-badge"></span> <a href="/">E-VoteHub</a></div>
+    <div class="links"><a href="/signup" class="btn btn-primary">Sign Up</a></div>
+  </nav>
+  <main class="auth-wrapper">
+    <section class="auth-card">
+      <h2>Welcome back</h2>
+      <form id="loginForm" class="form">
+        <input id="liEmail" class="input" type="email" placeholder="Email" required />
+        <input id="liPass" class="input" type="password" placeholder="Password" required />
+        <button class="btn btn-primary" style="width:100%">Login</button>
+      </form>
+      <p id="loginMsg" class="msg"></p>
+      <div class="auth-footer">No account? <a href="/signup">Create one</a></div>
+    </section>
+  </main>
+  <script type="module">
+    const sel = (q) => document.querySelector(q);
+    async function post(url, body) {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Request failed');
+      return data;
+    }
+    sel('#loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      sel('#loginMsg').textContent = '';
+      try {
+        const email = sel('#liEmail').value.trim();
+        const password = sel('#liPass').value;
+        const data = await post('/api/auth/login', { email, password });
+        location.href = '/';
+      } catch (err) {
+        sel('#loginMsg').textContent = err.message;
+        sel('#loginMsg').className = 'msg error';
+      }
+    });
+  </script>
+</body>
+</html>
