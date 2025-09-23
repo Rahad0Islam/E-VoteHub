@@ -8,10 +8,23 @@
 </head>
 <body>
   <nav class="nav">
-    <div class="brand"><span class="brand-badge"></span> <a href="/">E-VoteHub</a></div>
+    <div class="brand">
+      <span class="brand-badge"></span> 
+      <a href="/">E-VoteHub</a>
+    </div>
     <div class="links">
-      <a href="/login" class="btn btn-outline">Login</a>
-      <a href="/signup" class="btn btn-primary">Sign Up</a>
+      <div class="links-left">
+        <a href="/" class="link">Home</a>
+        <a id="dashLink" href="/login" class="link">Dashboard</a>
+        <a href="/campaigns" class="link">Campaigns</a>
+        <a href="/contact" class="link">Contact</a>
+        <a href="/privacy" class="link">Privacy &amp; Security</a>
+        <a href="/about" class="link">About</a>
+      </div>
+      <div class="links-right">
+        <a href="/login" class="btn btn-outline">Login</a>
+        <a href="/signup" class="btn btn-primary">Sign Up</a>
+      </div>
     </div>
   </nav>
   <main>
@@ -41,6 +54,15 @@
     </section>
     <div class="footer">© <span id="year"></span> E-VoteHub</div>
   </main>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    (function(){
+      try {
+        const u = JSON.parse(localStorage.getItem('evh_user')||'null');
+        const a = document.getElementById('dashLink');
+        if(u && u.role){ a.href = '/' + u.role; }
+      } catch {}
+    })();
+  </script>
 </body>
 </html>

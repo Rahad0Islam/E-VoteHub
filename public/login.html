@@ -9,7 +9,7 @@
 <body>
   <nav class="nav">
     <div class="brand"><span class="brand-badge"></span> <a href="/">E-VoteHub</a></div>
-    <div class="links"><a href="/signup" class="btn btn-primary">Sign Up</a></div>
+    <div class="links"><a href="/about">About</a><a href="/signup" class="btn btn-primary">Sign Up</a></div>
   </nav>
   <main class="auth-wrapper">
     <section class="auth-card">
@@ -31,14 +31,16 @@
       if (!res.ok) throw new Error(data.message || 'Request failed');
       return data;
     }
+    function go(role){ if(role==='admin') location.href='/admin'; else if(role==='nominee') location.href='/nominee'; else location.href='/voter'; }
     sel('#loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       sel('#loginMsg').textContent = '';
       try {
         const email = sel('#liEmail').value.trim();
         const password = sel('#liPass').value;
-        const data = await post('/api/auth/login', { email, password });
-        location.href = '/';
+        const { user } = await post('/api/auth/login', { email, password });
+        try { localStorage.setItem('evh_user', JSON.stringify(user)); } catch {}
+        go(user.role);
       } catch (err) {
         sel('#loginMsg').textContent = err.message;
         sel('#loginMsg').className = 'msg error';

@@ -14,14 +14,55 @@ app.use(morgan('dev'));
 // In-memory users and sessions (no DB for now)
 const users = []; // { id, name, email, password, role: 'admin'|'nominee'|'voter' }
 let nextUserId = 1;
+const sessions = new Map(); // sid -> userId
 
-// Simple auth middleware using header x-user-id
+// Helpers for cookies & auth
+function parseCookies(req) {
+  const header = req.headers.cookie;
+  if (!header) return {};
+  return header.split(';').reduce((acc, part) => {
+    const [k, ...v] = part.trim().split('=');
+    acc[k] = decodeURIComponent(v.join('='));
+    return acc;
+  }, {});
+}
+function setSessionCookie(res, sid, maxAgeSec = 60 * 60 * 24 * 7) { // 7 days
+  const cookie = `sid=${encodeURIComponent(sid)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${maxAgeSec}`;
+  res.setHeader('Set-Cookie', cookie);
+}
+function clearSessionCookie(res) {
+  res.setHeader('Set-Cookie', 'sid=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0');
+}
+function getUserFromRequest(req) {
+  const cookies = parseCookies(req);
+  const sid = cookies.sid;
+  let user = null;
+  if (sid && sessions.has(sid)) {
+    const uid = sessions.get(sid);
+    user = users.find(u => u.id === uid) || null;
+  }
+  if (!user) {
+    const id = req.header('x-user-id');
+    user = users.find(u => String(u.id) === String(id)) || null;
+  }
+  return user;
+}
+
+// Simple auth middleware (cookie or header x-user-id)
 function auth(required = true) {
   return (req, res, next) => {
-    const id = req.header('x-user-id');
-    const user = users.find(u => String(u.id) === String(id));
+    const user = getUserFromRequest(req);
     if (!user && required) return res.status(401).json({ message: 'Unauthorized' });
     req.user = user || null;
+    next();
+  };
+}
+function requireRole(role) {
+  return (req, res, next) => {
+    const user = getUserFromRequest(req);
+    if (!user) return res.redirect('/login');
+    if (user.role !== role) return res.redirect(`/${user.role}`);
+    req.user = user;
     next();
   };
 }
@@ -35,11 +76,22 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 app.get('/login', (req, res) => {
+  const user = getUserFromRequest(req);
+  if (user) return res.redirect(`/${user.role}`);
   res.sendFile(path.join(__dirname, 'public', 'login.html'));
 });
 app.get('/signup', (req, res) => {
+  const user = getUserFromRequest(req);
+  if (user) return res.redirect(`/${user.role}`);
   res.sendFile(path.join(__dirname, 'public', 'signup.html'));
 });
+app.get('/admin', requireRole('admin'), (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
+app.get('/voter', requireRole('voter'), (req, res) => res.sendFile(path.join(__dirname, 'public', 'voter.html')));
+app.get('/nominee', requireRole('nominee'), (req, res) => res.sendFile(path.join(__dirname, 'public', 'nominee.html')));
+app.get('/about', (req, res) => res.sendFile(path.join(__dirname, 'public', 'about.html')));
+app.get('/contact', (req, res) => res.sendFile(path.join(__dirname, 'public', 'contact.html')));
+app.get('/privacy', (req, res) => res.sendFile(path.join(__dirname, 'public', 'privacy.html')));
+app.get('/campaigns', (req, res) => res.sendFile(path.join(__dirname, 'public', 'campaigns.html')));
 
 // Auth routes
 app.post('/api/auth/register', (req, res) => {
@@ -56,8 +108,19 @@ app.post('/api/auth/login', (req, res) => {
   const { email, password } = req.body || {};
   const user = users.find(u => u.email === email && u.password === password);
   if (!user) return res.status(401).json({ message: 'Invalid credentials' });
-  // Return user id to be used as a pseudo-token (x-user-id header)
+  // Create simple session and set HttpOnly cookie
+  const sid = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  sessions.set(sid, user.id);
+  setSessionCookie(res, sid);
   res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role } });
+});
+
+app.get('/logout', (req, res) => {
+  const cookies = parseCookies(req);
+  const sid = cookies.sid;
+  if (sid) sessions.delete(sid);
+  clearSessionCookie(res);
+  res.redirect('/');
 });
 
 // Protected example
@@ -93,6 +156,11 @@ app.get('/api/voter/overview', auth(true), (req, res) => {
     feed: [],
     elections: [],
   });
+});
+
+// 404 fallback
+app.use((req, res) => {
+  res.status(404).send('Not Found');
 });
 
 app.listen(PORT, () => {

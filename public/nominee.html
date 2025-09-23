@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nominee - E-VoteHub</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand"><span class="brand-badge"></span> <a href="/">E-VoteHub</a></div>
+    <div class="links"><a href="/about">About</a><a class="btn btn-outline" href="/logout">Logout</a></div>
+  </nav>
+  <main class="container">
+    <section class="card">
+      <h2>Welcome, <span id="name">Nominee</span></h2>
+      <p>This is a placeholder nominee page.</p>
+    </section>
+  </main>
+  <script>
+    try { const u = JSON.parse(localStorage.getItem('evh_user')||'null'); if(u?.name) document.getElementById('name').textContent = u.name; } catch {}
+  </script>
+</body>
+</html>

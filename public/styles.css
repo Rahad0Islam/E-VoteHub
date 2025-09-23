@@ -29,10 +29,14 @@ body {
   padding: 0.85rem 1.25rem; backdrop-filter: saturate(180%) blur(8px);
   background: rgba(10, 15, 30, 0.4); border-bottom: 1px solid rgba(255,255,255,0.06);
 }
-.brand { display:flex; align-items:center; gap:.6rem; font-weight:700; letter-spacing:.3px; }
+.brand { display:flex; align-items:center; gap:.6rem; font-weight:700; letter-spacing:.3px; width: 170px;}
 .brand-badge { width: 28px; height: 28px; border-radius:8px; background: linear-gradient(135deg, var(--primary), var(--accent)); display:inline-block; }
-.nav a { color: var(--text); text-decoration: none; opacity:.9; }
-.nav .links { display:flex; gap:.8rem; }
+.nav a { color: var(--text); text-decoration: none; opacity:.9 }
+.nav .links { display:flex; align-items:center; gap:1rem; width:100%; justify-content: space-between; margin-left: 1rem; }
+.nav .links-left { display:flex; gap:.8rem; flex-wrap: wrap; }
+.nav .links-right { display:flex; gap:.8rem; }
+.link { padding: .35rem .55rem; border-radius: 8px; border: 1px solid transparent; }
+.link:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); }
 
 /* Hero */
 .hero { padding: 3.2rem 1.25rem 2.2rem; text-align: center; }
@@ -70,6 +74,11 @@ body {
 
 /* Footer */
 .footer { color: var(--muted); text-align:center; padding: 1.6rem 1.25rem; }
+
+@media (max-width: 700px) {
+  .nav .links { flex-direction: column; align-items: flex-start; gap:.6rem; }
+  .nav .links-right { width: 100%; justify-content: flex-end; }
+}
 
 @media (max-width: 480px) {
   .nav .links { display:none; }
